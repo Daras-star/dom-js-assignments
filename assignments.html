@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DOM & JS Assignments</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --card: #21253a;
+    --border: #2e3350;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --accent4: #ffd166;
+    --accent5: #06b6d4;
+    --text: #e2e8f0;
+    --muted: #8892a4;
+    --green: #22c55e;
+    --red: #ef4444;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    position: sticky; top: 0; z-index: 100;
+  }
+  nav .logo { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 700; padding: 14px 0; margin-right: 16px; white-space: nowrap; }
+  nav button {
+    background: none; border: none; color: var(--muted); font-size: 13px;
+    font-family: var(--sans); padding: 14px 14px; cursor: pointer;
+    border-bottom: 2px solid transparent; white-space: nowrap; transition: all .2s;
+  }
+  nav button:hover { color: var(--text); }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* SECTIONS */
+  section { display: none; padding: 32px 24px; max-width: 900px; margin: 0 auto; }
+  section.active { display: block; }
+
+  h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .tagline { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; margin-bottom: 16px;
+  }
+  .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+
+  /* INPUTS */
+  input[type="text"], input[type="password"], input[type="tel"], input[type="number"], select {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 9px 13px;
+    font-family: var(--sans); font-size: 14px; width: 100%; outline: none; transition: border .2s;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  input.valid { border-color: var(--green); }
+  input.invalid { border-color: var(--red); }
+
+  /* BUTTONS */
+  .btn {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 8px; padding: 9px 18px; font-size: 14px;
+    font-family: var(--sans); font-weight: 600; cursor: pointer; transition: opacity .2s;
+  }
+  .btn:hover { opacity: .85; }
+  .btn.sm { padding: 6px 12px; font-size: 12px; }
+  .btn.danger { background: var(--accent3); }
+  .btn.success { background: var(--green); }
+  .btn.outline { background: none; border: 1px solid var(--border); color: var(--text); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* GRID */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:600px){ .grid2 { grid-template-columns: 1fr; } }
+
+  .flex { display: flex; align-items: center; gap: 10px; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+  .mb8 { margin-bottom: 8px; }
+  .mb16 { margin-bottom: 16px; }
+  .mt8 { margin-top: 8px; }
+  .mt16 { margin-top: 16px; }
+  .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .badge.green { background: #22c55e22; color: var(--green); }
+  .badge.red { background: #ef444422; color: var(--red); }
+  .badge.blue { background: #6c63ff22; color: var(--accent); }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { background: var(--surface); color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; padding: 10px 14px; text-align: left; }
+  td { padding: 10px 14px; border-top: 1px solid var(--border); }
+  tr:hover td { background: #ffffff06; }
+
+  /* === ASSIGNMENT 1: LIBRARY === */
+  #book-list { margin-top: 12px; }
+  .book-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface); border-radius: 8px; margin-bottom: 8px; gap: 10px; }
+  .book-info { flex: 1; }
+  .book-title { font-weight: 600; font-size: 14px; }
+  .book-meta { font-size: 12px; color: var(--muted); }
+  .book-actions { display: flex; gap: 6px; align-items: center; }
+
+  /* === ASSIGNMENT 2: CART === */
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 12px; }
+  .product-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+  .product-emoji { font-size: 32px; margin-bottom: 8px; }
+  .product-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .product-price { font-family: var(--mono); font-size: 13px; color: var(--accent4); margin-bottom: 10px; }
+  .cart-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--surface); border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+  .total-bar { background: var(--accent); border-radius: 10px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .total-bar span { font-weight: 700; font-size: 18px; }
+
+  /* === ASSIGNMENT 3: QUIZ === */
+  .quiz-progress { height: 4px; background: var(--border); border-radius: 4px; margin-bottom: 24px; overflow: hidden; }
+  .quiz-progress-bar { height: 100%; background: var(--accent); transition: width .4s; }
+  .quiz-question { font-size: 18px; font-weight: 600; margin-bottom: 20px; line-height: 1.5; }
+  .quiz-options { display: grid; gap: 10px; }
+  .quiz-option {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 13px 16px; cursor: pointer;
+    font-size: 14px; text-align: left; color: var(--text);
+    transition: all .2s; font-family: var(--sans);
+  }
+  .quiz-option:hover:not(:disabled) { border-color: var(--accent); background: #6c63ff11; }
+  .quiz-option.correct { border-color: var(--green); background: #22c55e22; color: var(--green); }
+  .quiz-option.wrong { border-color: var(--red); background: #ef444422; color: var(--red); }
+  .quiz-option:disabled { cursor: not-allowed; }
+  .quiz-score-card { text-align: center; padding: 40px 20px; }
+  .quiz-score-num { font-size: 64px; font-weight: 700; font-family: var(--mono); color: var(--accent); }
+  .quiz-grade { font-size: 22px; font-weight: 700; margin: 12px 0 6px; }
+  .quiz-remark { color: var(--muted); font-size: 15px; }
+  .quiz-qnum { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-family: var(--mono); }
+
+  /* === ASSIGNMENT 4: STUDENTS === */
+  #student-table-wrap { overflow-x: auto; }
+
+  /* === ASSIGNMENT 5: VALIDATOR === */
+  .field-wrap { margin-bottom: 18px; }
+  .field-feedback { font-size: 12px; margin-top: 6px; min-height: 18px; display: flex; align-items: center; gap: 4px; }
+  .field-feedback.ok { color: var(--green); }
+  .field-feedback.err { color: var(--red); }
+  .field-strength { height: 3px; border-radius: 2px; margin-top: 6px; transition: all .3s; width: 0; }
+  .strength-weak { background: var(--red); }
+  .strength-med { background: var(--accent4); }
+  .strength-strong { background: var(--green); }
+  #reg-result { margin-top: 16px; padding: 12px 16px; border-radius: 8px; display: none; font-weight: 600; }
+  #reg-result.ok { background: #22c55e22; color: var(--green); border: 1px solid var(--green); }
+  #reg-result.err { background: #ef444422; color: var(--red); border: 1px solid var(--red); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">&lt;DOM/JS&gt;</div>
+  <button class="active" onclick="showTab('lib')">📚 Library</button>
+  <button onclick="showTab('cart')">🛒 Shopping Cart</button>
+  <button onclick="showTab('quiz')">🧠 Quiz</button>
+  <button onclick="showTab('students')">📊 Students</button>
+  <button onclick="showTab('validator')">🔒 Validator</button>
+</nav>
+
+<!-- =================== ASSIGNMENT 1: LIBRARY =================== -->
+<section id="lib" class="active">
+  <h2>📚 Library Management System</h2>
+  <p class="tagline">Add, borrow, and return books using OOP classes.</p>
+
+  <div class="card">
+    <h3>Add a New Book</h3>
+    <div class="grid2 mb16">
+      <div>
+        <div class="label">Title</div>
+        <input type="text" id="lib-title" placeholder="e.g. Things Fall Apart" />
+      </div>
+      <div>
+        <div class="label">Author</div>
+        <input type="text" id="lib-author" placeholder="e.g. Chinua Achebe" />
+      </div>
+    </div>
+    <div style="max-width:200px; margin-bottom:16px;">
+      <div class="label">Year</div>
+      <input type="number" id="lib-year" placeholder="e.g. 1958" min="1000" max="2099" />
+    </div>
+    <button class="btn" onclick="addBook()">Add Book</button>
+    <div id="lib-msg" style="margin-top:10px; font-size:13px; color:var(--green);"></div>
+  </div>
+
+  <div class="card">
+    <div class="flex-between mb8">
+      <h3 style="margin:0">📖 Book Collection</h3>
+      <span id="avail-count" class="badge blue">0 available</span>
+    </div>
+    <div id="book-list"><p style="color:var(--muted); font-size:14px;">No books yet. Add one above!</p></div>
+  </div>
+</section>
+
+<!-- =================== ASSIGNMENT 2: SHOPPING CART =================== -->
+<section id="cart">
+  <h2>🛒 Dynamic Shopping Cart</h2>
+  <p class="tagline">Browse products and manage your cart in real time.</p>
+
+  <div class="card mb16">
+    <h3 class="mb16">Products</h3>
+    <div class="product-grid" id="product-grid"></div>
+  </div>
+
+  <div class="card">
+    <h3 class="mb16">Your Cart</h3>
+    <div id="cart-items"><p style="color:var(--muted); font-size:14px;">Your cart is empty.</p></div>
+    <div class="total-bar" id="total-bar" style="display:none;">
+      <span>Total</span>
+      <span id="cart-total">₦0</span>
+    </div>
+  </div>
+</section>
+
+<!-- =================== ASSIGNMENT 3: QUIZ =================== -->
+<section id="quiz">
+  <h2>🧠 JavaScript Quiz</h2>
+  <p class="tagline">Test your DOM & JavaScript knowledge — 6 questions.</p>
+  <div id="quiz-container"></div>
+</section>
+
+<!-- =================== ASSIGNMENT 4: STUDENTS =================== -->
+<section id="students">
+  <h2>📊 Student Results</h2>
+  <p class="tagline">Parsed from JSON — averages computed, Pass/Fail displayed.</p>
+  <div id="student-table-wrap"></div>
+</section>
+
+<!-- =================== ASSIGNMENT 5: VALIDATOR =================== -->
+<section id="validator">
+  <h2>🔒 Registration Form Validator</h2>
+  <p class="tagline">Real-time validation using regex — live feedback as you type.</p>
+
+  <div class="card" style="max-width:500px;">
+    <div class="field-wrap">
+      <div class="label">Username <span style="color:var(--muted); text-transform:none; font-style:italic;">(5–15 alphanumeric chars)</span></div>
+      <input type="text" id="v-user" placeholder="e.g. john_doe123" oninput="validateUsername()" />
+      <div class="field-feedback" id="v-user-fb"></div>
+    </div>
+
+    <div class="field-wrap">
+      <div class="label">Password <span style="color:var(--muted); text-transform:none; font-style:italic;">(min 8 chars, 1 upper, 1 digit, 1 special)</span></div>
+      <input type="password" id="v-pass" placeholder="••••••••" oninput="validatePassword()" />
+      <div class="field-strength" id="v-pass-bar"></div>
+      <div class="field-feedback" id="v-pass-fb"></div>
+    </div>
+
+    <div class="field-wrap">
+      <div class="label">Phone Number <span style="color:var(--muted); text-transform:none; font-style:italic;">(+234 followed by 10 digits)</span></div>
+      <input type="tel" id="v-phone" placeholder="+2347034188591" oninput="validatePhone()" />
+      <div class="field-feedback" id="v-phone-fb"></div>
+    </div>
+
+    <button class="btn" onclick="submitForm()" style="width:100%;">Create Account</button>
+    <div id="reg-result"></div>
+  </div>
+</section>
+
+<script>
+// ============================================================
+//  NAV
+// ============================================================
+function showTab(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ============================================================
+//  ASSIGNMENT 1 — LIBRARY MANAGEMENT SYSTEM
+// ============================================================
+class Book {
+  constructor(title, author, year) {
+    this.title = title;
+    this.author = author;
+    this.year = year;
+    this.available = true;
+    this.id = Date.now() + Math.random();
+  }
+}
+
+class Library {
+  constructor() { this.books = []; }
+  addBook(book) { this.books.push(book); }
+  borrowBook(id) {
+    const b = this.books.find(b => b.id === id);
+    if (b && b.available) { b.available = false; return true; }
+    return false;
+  }
+  returnBook(id) {
+    const b = this.books.find(b => b.id === id);
+    if (b && !b.available) { b.available = true; return true; }
+    return false;
+  }
+  listAvailable() { return this.books.filter(b => b.available); }
+}
+
+const library = new Library();
+
+// Seed data
+[
+  new Book('Things Fall Apart', 'Chinua Achebe', 1958),
+  new Book('Purple Hibiscus', 'Chimamanda Ngozi Adichie', 2003),
+  new Book('Half of a Yellow Sun', 'Chimamanda Ngozi Adichie', 2006),
+].forEach(b => library.addBook(b));
+
+function addBook() {
+  const title = document.getElementById('lib-title').value.trim();
+  const author = document.getElementById('lib-author').value.trim();
+  const year = parseInt(document.getElementById('lib-year').value);
+  const msg = document.getElementById('lib-msg');
+  if (!title || !author || !year) { msg.style.color = 'var(--red)'; msg.textContent = 'Please fill in all fields.'; return; }
+  library.addBook(new Book(title, author, year));
+  ['lib-title','lib-author','lib-year'].forEach(id => document.getElementById(id).value = '');
+  msg.style.color = 'var(--green)';
+  msg.textContent = `"${title}" added successfully!`;
+  setTimeout(() => msg.textContent = '', 3000);
+  renderBooks();
+}
+
+function renderBooks() {
+  const list = document.getElementById('book-list');
+  const cnt = document.getElementById('avail-count');
+  cnt.textContent = library.listAvailable().length + ' available';
+  if (library.books.length === 0) {
+    list.innerHTML = '<p style="color:var(--muted); font-size:14px;">No books yet.</p>';
+    return;
+  }
+  list.innerHTML = library.books.map(b => `
+    <div class="book-item">
+      <div class="book-info">
+        <div class="book-title">${b.title}</div>
+        <div class="book-meta">${b.author} · ${b.year}</div>
+      </div>
+      <div class="book-actions">
+        <span class="badge ${b.available ? 'green' : 'red'}">${b.available ? 'Available' : 'Borrowed'}</span>
+        ${b.available
+          ? `<button class="btn sm" onclick="borrowBook(${b.id})">Borrow</button>`
+          : `<button class="btn sm success" onclick="returnBook(${b.id})">Return</button>`}
+      </div>
+    </div>`).join('');
+}
+
+function borrowBook(id) { library.borrowBook(id); renderBooks(); }
+function returnBook(id) { library.returnBook(id); renderBooks(); }
+
+renderBooks();
+
+// ============================================================
+//  ASSIGNMENT 2 — SHOPPING CART
+// ============================================================
+const products = [
+  { id: 1, name: 'Wireless Headphones', price: 45000, emoji: '🎧' },
+  { id: 2, name: 'Mechanical Keyboard', price: 38000, emoji: '⌨️' },
+  { id: 3, name: 'USB-C Hub', price: 22000, emoji: '🔌' },
+  { id: 4, name: 'Laptop Stand', price: 18000, emoji: '💻' },
+  { id: 5, name: 'Webcam HD', price: 31000, emoji: '📷' },
+  { id: 6, name: 'Desk Lamp', price: 12000, emoji: '💡' },
+];
+
+const cart = [];
+
+function renderProducts() {
+  document.getElementById('product-grid').innerHTML = products.map(p => `
+    <div class="product-card">
+      <div class="product-emoji">${p.emoji}</div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-price">₦${p.price.toLocaleString()}</div>
+      <button class="btn sm" onclick="addToCart(${p.id})">Add to Cart</button>
+    </div>`).join('');
+}
+
+function addToCart(id) {
+  const p = products.find(p => p.id === id);
+  const existing = cart.find(c => c.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ ...p, qty: 1 });
+  renderCart();
+}
+
+function removeFromCart(id) {
+  const idx = cart.findIndex(c => c.id === id);
+  if (idx !== -1) cart.splice(idx, 1);
+  renderCart();
+}
+
+function renderCart() {
+  const el = document.getElementById('cart-items');
+  const totalBar = document.getElementById('total-bar');
+  if (cart.length === 0) {
+    el.innerHTML = '<p style="color:var(--muted); font-size:14px;">Your cart is empty.</p>';
+    totalBar.style.display = 'none';
+    return;
+  }
+  const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+  el.innerHTML = cart.map(c => `
+    <div class="cart-item">
+      <span>${c.emoji} <strong>${c.name}</strong>${c.qty > 1 ? ` <span style="color:var(--muted)">×${c.qty}</span>` : ''}</span>
+      <span style="display:flex;align-items:center;gap:10px;">
+        <span style="font-family:var(--mono);color:var(--accent4);">₦${(c.price * c.qty).toLocaleString()}</span>
+        <button class="btn sm danger" onclick="removeFromCart(${c.id})">Remove</button>
+      </span>
+    </div>`).join('');
+  totalBar.style.display = 'flex';
+  document.getElementById('cart-total').textContent = '₦' + total.toLocaleString();
+}
+
+renderProducts();
+renderCart();
+
+// ============================================================
+//  ASSIGNMENT 3 — INTERACTIVE QUIZ
+// ============================================================
+const questions = [
+  { q: 'What does DOM stand for?', options: ['Document Object Model','Data Object Method','Dynamic Object Management','Document Order Map'], answer: 0 },
+  { q: 'Which method returns the FIRST element matching a CSS selector?', options: ['getElementsByClassName()','querySelectorAll()','querySelector()','getElementById()'], answer: 2 },
+  { q: 'Which keyword is used to create a child class in JavaScript?', options: ['inherits','super','extends','class'], answer: 2 },
+  { q: 'What does JSON.parse() do?', options: ['Converts a JS object to a string','Converts a JSON string to a JS object','Validates JSON syntax','Sends JSON to a server'], answer: 1 },
+  { q: 'Which event fires when the browser finishes loading the page?', options: ['onready','onchange','onclick','onload'], answer: 3 },
+  { q: 'What does addEventListener() allow that inline handlers (onclick="...") do not?', options: ['Trigger functions','Multiple events on one element','Access the DOM','Use arrow functions'], answer: 1 },
+];
+
+let quizState = { current: 0, score: 0, answered: false };
+
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  if (quizState.current >= questions.length) {
+    const pct = Math.round((quizState.score / questions.length) * 100);
+    let grade, remark;
+    if (pct >= 90) { grade = 'A'; remark = 'Outstanding! You really know your DOM.'; }
+    else if (pct >= 75) { grade = 'B'; remark = 'Great job! Solid understanding.'; }
+    else if (pct >= 60) { grade = 'C'; remark = 'Good effort — review a few concepts.'; }
+    else if (pct >= 50) { grade = 'D'; remark = 'Pass, but there\'s room to improve!'; }
+    else { grade = 'F'; remark = 'Keep practicing — you\'ve got this!'; }
+
+    container.innerHTML = `
+      <div class="card quiz-score-card">
+        <div class="quiz-score-num">${pct}%</div>
+        <div class="quiz-grade">Grade: ${grade}</div>
+        <div class="quiz-remark">${remark}</div>
+        <div style="margin-top:8px; color:var(--muted); font-size:14px;">${quizState.score} / ${questions.length} correct</div>
+        <button class="btn mt16" onclick="restartQuiz()" style="margin-top:20px;">Try Again</button>
+      </div>`;
+    return;
+  }
+  const q = questions[quizState.current];
+  const pct = (quizState.current / questions.length) * 100;
+  container.innerHTML = `
+    <div class="quiz-progress"><div class="quiz-progress-bar" style="width:${pct}%"></div></div>
+    <div class="card">
+      <div class="quiz-qnum">Question ${quizState.current + 1} of ${questions.length}</div>
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-options">
+        ${q.options.map((opt, i) => `
+          <button class="quiz-option" onclick="selectAnswer(${i})">${opt}</button>`).join('')}
+      </div>
+      <div id="quiz-next" style="margin-top:16px; display:none;">
+        <button class="btn" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>`;
+}
+
+function selectAnswer(idx) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  const q = questions[quizState.current];
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach((opt, i) => {
+    opt.disabled = true;
+    if (i === q.answer) opt.classList.add('correct');
+    else if (i === idx) opt.classList.add('wrong');
+  });
+  if (idx === q.answer) quizState.score++;
+  document.getElementById('quiz-next').style.display = 'block';
+  // Flash body bg
+  const card = document.querySelector('.quiz-option.correct')?.closest('.card') || document.querySelector('.card');
+  const was = card.style.transition;
+  card.style.transition = 'background .3s';
+  card.style.background = idx === q.answer ? '#22c55e18' : '#ef444418';
+  setTimeout(() => { card.style.background = ''; card.style.transition = was; }, 600);
+}
+
+function nextQuestion() {
+  quizState.current++;
+  quizState.answered = false;
+  renderQuiz();
+}
+
+function restartQuiz() {
+  quizState = { current: 0, score: 0, answered: false };
+  renderQuiz();
+}
+
+renderQuiz();
+
+// ============================================================
+//  ASSIGNMENT 4 — STUDENT JSON PARSER
+// ============================================================
+const schoolData = '{"classA":[{"name":"Amara","CSC101":72,"CSC102":55,"CSC103":68},{"name":"Chidi","CSC101":40,"CSC102":48,"CSC103":35},{"name":"Ngozi","CSC101":85,"CSC102":90,"CSC103":78},{"name":"Emeka","CSC101":60,"CSC102":52,"CSC103":44}],"classB":[{"name":"Fatima","CSC101":91,"CSC102":88,"CSC103":95},{"name":"Tunde","CSC101":30,"CSC102":45,"CSC103":50},{"name":"Blessing","CSC101":77,"CSC102":63,"CSC103":70},{"name":"Seun","CSC101":55,"CSC102":49,"CSC103":58}]}';
+
+function renderStudents() {
+  const data = JSON.parse(schoolData);
+  const allStudents = [];
+  ['classA','classB'].forEach(cls => {
+    data[cls].forEach(s => {
+      const avg = ((s.CSC101 + s.CSC102 + s.CSC103) / 3).toFixed(1);
+      allStudents.push({ name: s.name, cls: cls === 'classA' ? 'Class A' : 'Class B', csc101: s.CSC101, csc102: s.CSC102, csc103: s.CSC103, avg: parseFloat(avg), pass: parseFloat(avg) >= 50 });
+    });
+  });
+
+  const wrap = document.getElementById('student-table-wrap');
+  wrap.innerHTML = `
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th><th>Class</th><th>CSC101</th><th>CSC102</th><th>CSC103</th><th>Average</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${allStudents.map(s => `
+            <tr>
+              <td><strong>${s.name}</strong></td>
+              <td><span class="badge blue">${s.cls}</span></td>
+              <td>${s.csc101}</td><td>${s.csc102}</td><td>${s.csc103}</td>
+              <td style="font-family:var(--mono); font-weight:700; color:${s.pass ? 'var(--green)' : 'var(--red)'};">${s.avg}</td>
+              <td><span class="badge ${s.pass ? 'green' : 'red'}">${s.pass ? '✔ Pass' : '✘ Fail'}</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="flex" style="gap:16px; margin-top:12px; font-size:14px;">
+      <span class="badge green">Passed: ${allStudents.filter(s=>s.pass).length}</span>
+      <span class="badge red">Failed: ${allStudents.filter(s=>!s.pass).length}</span>
+      <span class="badge blue">Class Avg: ${(allStudents.reduce((a,s)=>a+s.avg,0)/allStudents.length).toFixed(1)}</span>
+    </div>`;
+}
+
+renderStudents();
+
+// ============================================================
+//  ASSIGNMENT 5 — REAL-TIME REGISTRATION FORM VALIDATOR
+// ============================================================
+const patterns = {
+  username: /^[a-zA-Z0-9]{5,15}$/,
+  password: /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/,
+  phone: /^(\+234)\d{10}$/,
+};
+
+function setFeedback(id, ok, msg) {
+  const el = document.getElementById(id);
+  el.className = 'field-feedback ' + (ok ? 'ok' : 'err');
+  el.innerHTML = (ok ? '✔ ' : '✘ ') + msg;
+  const input = el.previousElementSibling?.tagName === 'INPUT' ? el.previousElementSibling : document.getElementById(id.replace('-fb','').replace('v-','v-'));
+}
+
+function validateUsername() {
+  const val = document.getElementById('v-user').value;
+  const ok = patterns.username.test(val);
+  const input = document.getElementById('v-user');
+  input.className = val ? (ok ? 'valid' : 'invalid') : '';
+  setFeedback('v-user-fb', ok, ok ? 'Username looks good!' : 'Must be 5–15 alphanumeric characters only.');
+  return ok;
+}
+
+function validatePassword() {
+  const val = document.getElementById('v-pass').value;
+  const bar = document.getElementById('v-pass-bar');
+  let strength = 0;
+  if (val.length >= 8) strength++;
+  if (/[A-Z]/.test(val)) strength++;
+  if (/\d/.test(val)) strength++;
+  if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val)) strength++;
+  const widths = ['0%','30%','55%','80%','100%'];
+  const classes = ['','strength-weak','strength-med','strength-med','strength-strong'];
+  bar.style.width = widths[strength];
+  bar.className = 'field-strength ' + (classes[strength] || '');
+
+  const ok = patterns.password.test(val);
+  const input = document.getElementById('v-pass');
+  input.className = val ? (ok ? 'valid' : 'invalid') : '';
+  setFeedback('v-pass-fb', ok, ok ? 'Strong password!' : 'Need 8+ chars, 1 uppercase, 1 digit, 1 special character.');
+  return ok;
+}
+
+function validatePhone() {
+  const val = document.getElementById('v-phone').value.trim();
+  const ok = patterns.phone.test(val);
+  const input = document.getElementById('v-phone');
+  input.className = val ? (ok ? 'valid' : 'invalid') : '';
+  setFeedback('v-phone-fb', ok, ok ? 'Valid Nigerian number!' : 'Must start with +234 followed by exactly 10 digits.');
+  return ok;
+}
+
+function submitForm() {
+  const u = validateUsername();
+  const p = validatePassword();
+  const ph = validatePhone();
+  const res = document.getElementById('reg-result');
+  res.style.display = 'block';
+  if (u && p && ph) {
+    res.className = 'ok'; res.textContent = '🎉 Account created successfully! Welcome aboard.';
+  } else {
+    res.className = 'err'; res.textContent = '⚠ Please fix the errors above before submitting.';
+  }
+}
+</script>
+</body>
+</html>
